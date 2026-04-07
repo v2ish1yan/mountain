@@ -5,6 +5,11 @@ import { traeBadgePlugin } from 'vite-plugin-trae-solo-badge';
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    watch: {
+      ignored: ['**/node_modules/**', '**/.pnpm-store/**']
+    }
+  },
   build: {
     sourcemap: 'hidden',
   },
