@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Peak {
+  id        String    @id @default(cuid())
+  name      String
+  lat       Float
+  lon       Float
+  ele       Float?
+  intro     String?   // 简介（缓存）
+  imageUrl  String?   // 图片 URL（缓存）
+  source    String    @default("seed")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  comments  Comment[]
+
+  @@index([lat, lon])
+  @@index([name])
+}
+
+model Comment {
+  id           String        @id @default(cuid())
+  peakId       String
+  nickname     String
+  content      String
+  // SQLite 下不支持 prisma enum，用字符串存状态
+  status       String        @default("pending") // pending | approved | rejected
+  rejectReason String?
+  ipHash       String?
+  userAgent    String?
+  createdAt    DateTime      @default(now())
+  reviewedAt   DateTime?
+  reviewedBy   String?
+
+  peak         Peak          @relation(fields: [peakId], references: [id], onDelete: Cascade)
+
+  @@index([peakId, status, createdAt])
+  @@index([status, createdAt])
+}
